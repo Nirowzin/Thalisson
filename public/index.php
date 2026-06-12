@@ -44,7 +44,12 @@ try {
         respondJson(200, getCertificateStatus($config));
     }
 
-    if ($method === 'GET' && $path === '/') {
+    if ($method === 'GET' && $path === '/' && acceptsHtml()) {
+        header('Location: /teste.html', true, 302);
+        exit;
+    }
+
+    if ($method === 'GET' && in_array($path, ['/', '/status'], true)) {
         respondJson(200, [
             'sucesso' => true,
             'mensagem' => 'API CIOT em homologacao pronta para receber JSON via AJAX.',
@@ -97,6 +102,11 @@ function normalizePath(string $path): string
     $path = '/' . trim($path, '/');
 
     return $path === '/' ? '/' : rtrim($path, '/');
+}
+
+function acceptsHtml(): bool
+{
+    return str_contains(strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? '')), 'text/html');
 }
 
 function handleInternalMockProvider(string $method, string $path): void

@@ -117,7 +117,8 @@ cd D:\windows\CIOT
 Rotas principais da API separada:
 
 ```text
-GET  /                  status da API
+GET  /                  abre a pagina de teste no navegador
+GET  /status            status JSON da API
 POST /emitir-ciot       emissao de CIOT
 POST /encerrar-ciot     encerramento de CIOT
 GET  /teste.html        pagina simples de teste AJAX e impressao
