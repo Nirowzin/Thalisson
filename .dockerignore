@@ -1,0 +1,10 @@
+runtime/
+logs/*.log
+api/logs/*.log
+.git/
+.vscode/
+*.zip
+*.pfx
+*.p12
+.env
+XML MDFE TESTE/

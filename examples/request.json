@@ -1,0 +1,24 @@
+{
+  "cpf_motorista": "529.982.247-25",
+  "nome_motorista": "Joao da Silva",
+  "placa_veiculo": "ABC1D23",
+  "rntrc": "12345678",
+  "valor_frete": 2500.75,
+  "origem": {
+    "cidade": "Sao Paulo",
+    "uf": "SP"
+  },
+  "destino": {
+    "cidade": "Curitiba",
+    "uf": "PR"
+  },
+  "mdfe": {
+    "chave": null,
+    "numero": null
+  },
+  "cte": {
+    "chave": null,
+    "numero": null
+  },
+  "referencia_externa": "PEDIDO-12345"
+}

@@ -1,0 +1,32 @@
+# Dependencias e runtime local
+/vendor/
+/runtime/
+
+# Logs
+/logs/*
+!/logs/.gitkeep
+/api/logs/*
+!/api/logs/.gitkeep
+*.log
+
+# Arquivos sensiveis
+.env
+*.pfx
+*.p12
+*.pem
+*.key
+*.crt
+
+# XMLs reais ou de teste com dados fiscais
+/XML MDFE TESTE/
+
+# Sistema/editor
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Pacotes temporarios
+*.zip
+*.tar
+*.gz

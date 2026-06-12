@@ -1,0 +1,20 @@
+{
+  "ciot": "124242264104",
+  "protocolo": "HML-260EC4BA2F71",
+  "data_encerramento": "2026-06-12T11:00:00-03:00",
+  "motivo": "ENTREGA_CONCLUIDA",
+  "observacao": "Encerramento de teste em homologacao.",
+  "cidade_encerramento": {
+    "cidade": "Curitiba",
+    "uf": "PR"
+  },
+  "mdfe": {
+    "chave": null,
+    "numero": null
+  },
+  "cte": {
+    "chave": null,
+    "numero": null
+  },
+  "referencia_externa": "ENCERRAMENTO-TESTE"
+}

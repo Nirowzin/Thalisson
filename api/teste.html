@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teste API CIOT</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --text: #17202a;
+      --muted: #667085;
+      --line: #d0d5dd;
+      --primary: #155eef;
+      --primary-hover: #004eeb;
+      --danger: #b42318;
+      --ok: #027a48;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 24px auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 380px;
+      gap: 16px;
+    }
+
+    section,
+    aside {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    h1,
+    h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 16px;
+    }
+
+    label {
+      display: block;
+      margin: 12px 0 6px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      font: 14px Consolas, Monaco, monospace;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 430px;
+      resize: vertical;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary);
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    button.secondary {
+      color: var(--text);
+      background: #eef2f6;
+    }
+
+    button.secondary:hover {
+      background: #e3e8ef;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font: 13px Consolas, Monaco, monospace;
+    }
+
+    .status {
+      margin: 12px 0;
+      font-weight: 700;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .receipt {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+      background: #fff;
+    }
+
+    .receipt-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .receipt-title strong {
+      display: block;
+      font-size: 18px;
+    }
+
+    .receipt-title span,
+    .row span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #eaecf0;
+    }
+
+    .row strong {
+      overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      main {
+        display: block;
+        width: auto;
+        margin: 0;
+      }
+
+      section,
+      .actions,
+      .status,
+      #responseBox,
+      h1,
+      label,
+      input,
+      textarea {
+        display: none !important;
+      }
+
+      aside {
+        border: 0;
+        padding: 0;
+      }
+
+      .receipt {
+        border: 0;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <h1>Teste API CIOT</h1>
+
+      <label for="token">Bearer Token</label>
+      <input id="token" value="troque-este-token-local" autocomplete="off">
+
+      <label for="jsonInput">JSON</label>
+      <textarea id="jsonInput" spellcheck="false"></textarea>
+
+      <div class="actions">
+        <button id="emitButton" type="button">Emitir CIOT</button>
+        <button id="closeButton" type="button" class="secondary">Encerrar CIOT</button>
+        <button id="sampleEmitButton" type="button" class="secondary">JSON emissao</button>
+        <button id="sampleCloseButton" type="button" class="secondary">JSON encerramento</button>
+        <button id="printButton" type="button" class="secondary">Imprimir retorno</button>
+      </div>
+
+      <div id="status" class="status"></div>
+      <pre id="responseBox"></pre>
+    </section>
+
+    <aside>
+      <h2>Impressao</h2>
+      <div id="receipt" class="receipt">
+        <div class="receipt-title">
+          <div>
+            <strong>CIOT</strong>
+            <span>Retorno da API</span>
+          </div>
+          <span id="receiptDate"></span>
+        </div>
+        <div class="row"><span>Situacao</span><strong id="rSuccess">-</strong></div>
+        <div class="row"><span>Mensagem</span><strong id="rMessage">-</strong></div>
+        <div class="row"><span>CIOT</span><strong id="rCiot">-</strong></div>
+        <div class="row"><span>Protocolo</span><strong id="rProtocol">-</strong></div>
+        <div class="row"><span>Emissao</span><strong id="rIssueDate">-</strong></div>
+        <div class="row"><span>Encerramento</span><strong id="rCloseDate">-</strong></div>
+        <div class="row"><span>Operacao</span><strong id="rOperation">-</strong></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const emissionSample = {
+      cpf_motorista: '529.982.247-25',
+      nome_motorista: 'Joao da Silva',
+      placa_veiculo: 'ABC1D23',
+      rntrc: '12345678',
+      valor_frete: 2500.75,
+      origem: { cidade: 'Sao Paulo', uf: 'SP' },
+      destino: { cidade: 'Curitiba', uf: 'PR' },
+      mdfe: { chave: null, numero: null },
+      cte: { chave: null, numero: null },
+      referencia_externa: 'PEDIDO-12345'
+    };
+
+    const closureSample = {
+      ciot: '124242264104',
+      protocolo: 'HML-260EC4BA2F71',
+      data_encerramento: new Date().toISOString(),
+      motivo: 'ENTREGA_CONCLUIDA',
+      observacao: 'Encerramento de teste em homologacao.',
+      cidade_encerramento: { cidade: 'Curitiba', uf: 'PR' },
+      mdfe: { chave: null, numero: null },
+      cte: { chave: null, numero: null },
+      referencia_externa: 'ENCERRAMENTO-TESTE'
+    };
+
+    const tokenInput = document.querySelector('#token');
+    const jsonInput = document.querySelector('#jsonInput');
+    const statusBox = document.querySelector('#status');
+    const responseBox = document.querySelector('#responseBox');
+    let lastResponse = null;
+
+    document.querySelector('#sampleEmitButton').addEventListener('click', () => fillJson(emissionSample));
+    document.querySelector('#sampleCloseButton').addEventListener('click', () => fillJson(closureSample));
+    document.querySelector('#emitButton').addEventListener('click', () => sendJson('/emitir-ciot'));
+    document.querySelector('#closeButton').addEventListener('click', () => sendJson('/encerrar-ciot'));
+    document.querySelector('#printButton').addEventListener('click', () => window.print());
+
+    fillJson(emissionSample);
+
+    function fillJson(data) {
+      jsonInput.value = JSON.stringify(data, null, 2);
+    }
+
+    async function sendJson(endpoint) {
+      setStatus('Enviando...', '');
+
+      let payload;
+      try {
+        payload = JSON.parse(jsonInput.value);
+      } catch (error) {
+        setStatus('JSON invalido: ' + error.message, 'error');
+        return;
+      }
+
+      if (endpoint === '/encerrar-ciot' && !payload.ciot && lastResponse && lastResponse.ciot) {
+        payload = {
+          ...closureSample,
+          ciot: lastResponse.ciot,
+          protocolo: lastResponse.protocolo,
+          data_encerramento: new Date().toISOString()
+        };
+        fillJson(payload);
+      }
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + tokenInput.value.trim(),
+            Accept: 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+        lastResponse = data;
+        responseBox.textContent = JSON.stringify(data, null, 2);
+        renderReceipt(data);
+        setStatus(data.sucesso ? 'Operacao concluida.' : 'Operacao recusada.', data.sucesso ? 'ok' : 'error');
+
+        if (endpoint === '/emitir-ciot' && data.sucesso) {
+          closureSample.ciot = data.ciot;
+          closureSample.protocolo = data.protocolo;
+          closureSample.data_encerramento = new Date().toISOString();
+        }
+      } catch (error) {
+        setStatus('Falha na chamada AJAX: ' + error.message, 'error');
+      }
+    }
+
+    function setStatus(message, type) {
+      statusBox.textContent = message;
+      statusBox.className = 'status ' + type;
+    }
+
+    function renderReceipt(data) {
+      const details = data.detalhes && typeof data.detalhes === 'object' ? data.detalhes : {};
+      setText('#receiptDate', new Date().toLocaleString('pt-BR'));
+      setText('#rSuccess', data.sucesso ? 'SUCESSO' : 'FALHA');
+      setText('#rMessage', data.mensagem || '-');
+      setText('#rCiot', data.ciot || details.ciot || '-');
+      setText('#rProtocol', data.protocolo || details.protocolo || '-');
+      setText('#rIssueDate', data.data_emissao || details.data_emissao || '-');
+      setText('#rCloseDate', data.data_encerramento || details.data_encerramento || '-');
+      setText('#rOperation', data.tipo_operacao || (data.data_encerramento ? 'encerramento' : 'emissao'));
+    }
+
+    function setText(selector, value) {
+      document.querySelector(selector).textContent = value;
+    }
+  </script>
+</body>
+</html>
