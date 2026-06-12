@@ -228,6 +228,17 @@
         <button id="printButton" type="button" class="secondary">Imprimir retorno</button>
       </div>
 
+      <label for="certFile">Certificado (.pfx)</label>
+      <input id="certFile" type="file" accept=".pfx">
+
+      <label for="certPass">Senha do certificado</label>
+      <input id="certPass" type="password" autocomplete="off">
+
+      <div class="actions">
+        <button id="uploadCertButton" type="button" class="secondary">Salvar certificado</button>
+        <button id="statusCertButton" type="button" class="secondary">Status do certificado</button>
+      </div>
+
       <div id="status" class="status"></div>
       <pre id="responseBox"></pre>
     </section>
@@ -283,6 +294,8 @@
     const jsonInput = document.querySelector('#jsonInput');
     const statusBox = document.querySelector('#status');
     const responseBox = document.querySelector('#responseBox');
+    const certFileInput = document.querySelector('#certFile');
+    const certPassInput = document.querySelector('#certPass');
     let lastResponse = null;
 
     document.querySelector('#sampleEmitButton').addEventListener('click', () => fillJson(emissionSample));
@@ -290,6 +303,8 @@
     document.querySelector('#emitButton').addEventListener('click', () => sendJson('/emitir-ciot'));
     document.querySelector('#closeButton').addEventListener('click', () => sendJson('/encerrar-ciot'));
     document.querySelector('#printButton').addEventListener('click', () => window.print());
+    document.querySelector('#uploadCertButton').addEventListener('click', uploadCertificate);
+    document.querySelector('#statusCertButton').addEventListener('click', fetchCertificateStatus);
 
     fillJson(emissionSample);
 
@@ -342,6 +357,55 @@
         }
       } catch (error) {
         setStatus('Falha na chamada AJAX: ' + error.message, 'error');
+      }
+    }
+
+    async function uploadCertificate() {
+      if (!certFileInput.files.length) {
+        setStatus('Selecione o arquivo .pfx.', 'error');
+        return;
+      }
+
+      if (!certPassInput.value.trim()) {
+        setStatus('Informe a senha do certificado.', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('certificado', certFileInput.files[0]);
+      formData.append('senha', certPassInput.value.trim());
+
+      try {
+        const response = await fetch('/certificado', {
+          method: 'POST',
+          headers: {
+            Authorization: 'Bearer ' + tokenInput.value.trim()
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+        responseBox.textContent = JSON.stringify(data, null, 2);
+        setStatus(data.sucesso ? 'Certificado salvo.' : 'Falha ao salvar certificado.', data.sucesso ? 'ok' : 'error');
+      } catch (error) {
+        setStatus('Erro ao enviar certificado: ' + error.message, 'error');
+      }
+    }
+
+    async function fetchCertificateStatus() {
+      try {
+        const response = await fetch('/certificado', {
+          headers: {
+            Authorization: 'Bearer ' + tokenInput.value.trim(),
+            Accept: 'application/json'
+          }
+        });
+
+        const data = await response.json();
+        responseBox.textContent = JSON.stringify(data, null, 2);
+        setStatus(data.configurado ? 'Certificado configurado.' : 'Nenhum certificado configurado.', data.configurado ? 'ok' : 'error');
+      } catch (error) {
+        setStatus('Erro ao consultar certificado: ' + error.message, 'error');
       }
     }
 

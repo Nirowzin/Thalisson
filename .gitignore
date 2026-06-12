@@ -1,6 +1,8 @@
 # Dependencias e runtime local
 /vendor/
 /runtime/
+/storage/
+/api/storage/
 
 # Logs
 /logs/*

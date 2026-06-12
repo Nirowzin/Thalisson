@@ -155,6 +155,8 @@ Com os servidores ligados, abra:
 http://127.0.0.1:8090/teste.html
 ```
 
+Na pagina de teste, tambem e possivel enviar o certificado A1 em formato `.pfx` e consultar o status do certificado.
+
 A pagina envia o JSON via AJAX, exibe o retorno completo e monta a impressao usando os campos retornados pela API: `sucesso`, `mensagem`, `ciot`, `protocolo`, `data_emissao`, `data_encerramento` e `tipo_operacao`.
 
 ## Encerramento

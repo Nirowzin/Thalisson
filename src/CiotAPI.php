@@ -401,6 +401,10 @@ final class CiotAPI
      */
     private function postJson(string $path, array $payload): array
     {
+        if (str_starts_with($this->baseUrl, 'mock://')) {
+            return $this->postJsonToInternalMock($path, $payload);
+        }
+
         $url = $this->baseUrl . '/' . ltrim($path, '/');
 
         try {
@@ -497,6 +501,74 @@ final class CiotAPI
         ]);
 
         return $response;
+    }
+
+    /**
+     * @param array<string, mixed> $payload
+     * @return array{status: int, body: ?array<string, mixed>, raw_body: string, headers: array<string, mixed>}
+     */
+    private function postJsonToInternalMock(string $path, array $payload): array
+    {
+        $this->writeLog('request', [
+            'method' => 'POST',
+            'url' => $this->baseUrl . '/' . ltrim($path, '/'),
+            'payload' => $this->sanitizeForLog($payload),
+        ]);
+
+        if ($path === '/ciot/emissoes') {
+            foreach (['motorista', 'veiculo', 'frete', 'origem', 'destino'] as $requiredKey) {
+                if (!isset($payload[$requiredKey]) || !is_array($payload[$requiredKey])) {
+                    return $this->mockResponse(400, ['mensagem' => 'Campo obrigatorio ausente: ' . $requiredKey]);
+                }
+            }
+
+            $seed = hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR));
+            $ciot = substr(preg_replace('/\D+/', '', base_convert(substr($seed, 0, 12), 16, 10)), 0, 12);
+            $protocol = 'HML-' . strtoupper(substr($seed, 12, 12));
+
+            return $this->mockResponse(201, [
+                'mensagem' => 'CIOT homologacao Render emitido com sucesso.',
+                'ciot' => str_pad($ciot, 12, '0', STR_PAD_LEFT),
+                'protocolo' => $protocol,
+                'data_emissao' => date(DATE_ATOM),
+            ]);
+        }
+
+        if ($path === '/ciot/encerramentos') {
+            $ciot = preg_replace('/\D+/', '', (string)($payload['ciot'] ?? ''));
+            if ($ciot === '') {
+                return $this->mockResponse(400, ['mensagem' => 'Numero do CIOT e obrigatorio para encerramento.']);
+            }
+
+            return $this->mockResponse(200, [
+                'mensagem' => 'CIOT homologacao Render encerrado com sucesso.',
+                'ciot' => $ciot,
+                'protocolo' => $payload['protocolo'] ?? 'ENC-HML-' . strtoupper(substr(hash('sha256', json_encode($payload, JSON_THROW_ON_ERROR)), 0, 10)),
+                'data_encerramento' => $payload['data_encerramento'] ?? date(DATE_ATOM),
+                'motivo' => $payload['motivo'] ?? 'ENTREGA_CONCLUIDA',
+            ]);
+        }
+
+        return $this->mockResponse(404, ['mensagem' => 'Endpoint mock nao encontrado.']);
+    }
+
+    /**
+     * @param array<string, mixed> $body
+     * @return array{status: int, body: ?array<string, mixed>, raw_body: string, headers: array<string, mixed>}
+     */
+    private function mockResponse(int $status, array $body): array
+    {
+        $this->writeLog('response', [
+            'http_status' => $status,
+            'body' => $this->sanitizeForLog($body),
+        ]);
+
+        return [
+            'status' => $status,
+            'body' => $body,
+            'raw_body' => json_encode($body, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) ?: '',
+            'headers' => [],
+        ];
     }
 
     /**
