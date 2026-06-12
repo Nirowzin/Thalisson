@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERP - CIOT</title>
+</head>
+<body>
+  <h1>CIOT no ERP</h1>
+
+  <label>URL da API CIOT</label><br>
+  <input id="apiBaseUrl" value="https://sua-api.onrender.com" style="width: 420px"><br><br>
+
+  <label>Bearer Token da API</label><br>
+  <input id="apiToken" value="TOKEN_CONFIGURADO_NO_RENDER" style="width: 420px"><br><br>
+
+  <label>XML MDF-e ou CT-e</label><br>
+  <input id="xmlFile" type="file" accept=".xml"><br><br>
+
+  <button id="loadXmlButton" type="button">Buscar dados do XML</button>
+  <button id="emitButton" type="button">Emitir CIOT</button>
+  <button id="closeButton" type="button">Encerrar CIOT</button>
+  <button id="printButton" type="button">Imprimir</button>
+
+  <h2>JSON extraido</h2>
+  <textarea id="payloadBox" style="width: 100%; min-height: 280px"></textarea>
+
+  <h2>Retorno da API</h2>
+  <pre id="resultBox"></pre>
+
+  <div id="printArea" style="display: none"></div>
+
+  <script src="ciot-erp.js"></script>
+</body>
+</html>
